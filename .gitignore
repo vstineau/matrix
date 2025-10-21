@@ -1,1 +1,25 @@
-/target
+/# Fichiers et dossiers générés par Cargo
+/target/
+
+# Fichiers de configuration d'éditeur (VS Code, IntelliJ, etc.)
+**/*.rs.bk
+.idea/
+.vscode/
+
+# Fichiers de log et temporaires
+*.log
+
+# Fichiers de sauvegarde (emacs, vim)
+*~
+*.swp
+*.swo
+
+# Dépendances de test
+Cargo.lock
+
+# Pour les projets binaires, on peut vouloir versionner Cargo.lock, mais pour une bibliothèque, on l’ignore souvent.
+# Donc pour une bibliothèque :
+Cargo.lock
+
+# Autres fichiers potentiellement inutiles
+.DS_Storetarget
