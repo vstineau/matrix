@@ -1,5 +1,5 @@
 use std::fmt;
-use std::ops::{Add, Sub, Mul};
+use std::ops::{Add, Sub};
 use crate::numb::Numb;
 
 #[derive(Clone, Debug)]
@@ -70,3 +70,37 @@ pub fn scl(&mut self, scalar: K) {
     }
 }
 
+#[cfg(test)]
+mod tests {
+
+    use matrix::Vector;
+
+    #[test]
+    fn test_size() {
+        let v = Vector {
+            data: vec![0, 1, 2, 3, 4]
+        };
+        assert_eq!(v.size(), 5);
+    }
+
+    #[test]
+    fn test_overload_add() {
+        let v = Vector {
+            data: vec![0, 1, 2, 3, 4]
+        };
+        let v1 = Vector {
+            data: vec![0, 1, 2, 3, 4]
+        };
+        let s = v + v1;
+        let v2 = Vector {
+            data: vec![0, 1, 2, 3, 4]
+        };
+        let v3 = Vector {
+            data: vec![0, 1, 2, 3, 4]
+        };
+        let s1 = v2 + v3;
+        // This assert would fire and test will fail.
+        // Please note, that private functions can be tested too!
+        assert_eq!(s, s1);
+    }
+}
