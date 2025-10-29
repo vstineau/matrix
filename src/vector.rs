@@ -1,4 +1,6 @@
 use std::fmt;
+use std::ops::{Add, Sub, Mul};
+use crate::numb::Numb;
 
 #[derive(Clone, Debug)]
 pub struct Vector<K> {
@@ -14,22 +16,57 @@ impl <K: fmt:: Display> fmt::Display for Vector<K> {
     }
 }
 
-impl<K:Clone + Copy > Vector<K> {
+impl<K: Numb> Vector<K> {
 pub fn size(& self) -> usize {
         return self.data.len()
     }
-pub fn add(&mut self, v: &Vector<K>) {
-        if (self.data.len() != v.data.len()) {
-            panic!("you can only add vector of same size");
+}
+
+//operator overload + for Vector<K>
+impl<K: Numb> Add for Vector<K> {
+    type Output = Self;
+    fn add(mut self, v: Vector<K>) -> Self {
+        assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
+        for (i, v2) in v.data.iter().enumerate() {
+            self.data[i] += *v2;    
         }
+        self
+    }
+}
+
+//operator overload - for Vector<K>
+impl<K: Numb> Sub for Vector<K> {
+    type Output = Self;
+    fn sub(mut self, v: Vector<K>) -> Self {
+        assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
+        for (i, v2) in v.data.iter().enumerate() {
+            self.data[i] -= *v2;    
+        }
+        self
+    }
+}
+
+impl<K: Numb>  Vector<K> {
+//add a vector to another is just the addition of each line one by one (v1x + v2x, v1y + v2y, etc)
+pub fn add(&mut self, v: &Vector<K>) {
+        assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
         for (i, v2) in v.data.iter().enumerate() {
             self.data[i] += *v2;    
         }
     }
-fn sub(&mut self, v: &Vector<K>) -> Vector<K> {
-        todo!();
+// sub a vector to another is the same as add the neg of the vector
+pub fn sub(&mut self, v: &Vector<K>) {
+        if self.data.len() != v.data.len() {
+            panic!("you can only add vector of same size");
+        }
+        for (i, v2) in v.data.iter().enumerate() {
+            self.data[i] += -*v2;    
+        }
     }
-fn scl(&mut self, a: K) -> Vector<K> {
-        todo!();
+pub fn scl(&mut self, scalar: K) {
+        for i in 0..self.data.len() {
+            self.data[i] *= scalar ;    
+        }
     }
 }
+
