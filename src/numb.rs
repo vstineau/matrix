@@ -1,5 +1,5 @@
-use std::ops::{Add, AddAssign, Sub, SubAssign, Mul, MulAssign, Div, DivAssign, Neg};
 use std::fmt::{Debug, Display};
+use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 pub trait Numb :
     Add<Output = Self> +    // a + b
@@ -19,11 +19,10 @@ pub trait Numb :
     Clone +                 // value can use .clone() method 
     Sized                   // size of Numb is known at compilation time
 {
-    
+
 }
 
 impl Numb for i32 {}
 impl Numb for i64 {}
 impl Numb for f32 {}
 impl Numb for f64 {}
-
