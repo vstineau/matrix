@@ -10,64 +10,90 @@ pub struct Matrix<K> {
 impl<K: fmt::Display> fmt::Display for Matrix<K> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         for row in &self.data {
-            write!(f, "( ")?;
+            write!(f, "[ ")?;
             for nb in row {
-                write!(f, "{} ", nb)?
+                write!(f, "{:.1}, ", nb)?
             }
-            writeln!(f, ")")?;
+            writeln!(f, "]")?;
         }
         Ok(())
     }
 }
 
-impl <K: Numb> Add for Matrix<K> {
+// implement ::from(Vec<Vec<K>>)
+impl<K: Numb> From<Vec<Vec<K>>> for Matrix<K> {
+    fn from(data: Vec<Vec<K>>) -> Self {
+        Matrix { data: data }
+    }
+}
+
+// implement ::from([K; N])
+impl<K: Numb, const R: usize, const C: usize> From<[[K; C]; R]> for Matrix<K> {
+    fn from(arr: [[K; C]; R]) -> Self {
+        let data = arr
+            .into_iter()
+            .map(|row| row.into_iter().collect::<Vec<K>>())
+            .collect::<Vec<Vec<K>>>();
+        Matrix { data }
+    }
+}
+
+// operator overload +
+impl<K: Numb> Add for Matrix<K> {
     type Output = Self;
     fn add(mut self, m: Matrix<K>) -> Self {
         assert_eq!(self.shape(), m.shape(), "matrix shape doesn't match");
-        for (i, m2) in m.data.iter().enumerate() {
-            for (j, m3) in m2.iter().enumerate() {
-                self.data[i][j] += *m3;
+        for (row_self, row_m) in self.data.iter_mut().zip(m.data.iter()) {
+            for (a, b) in row_self.iter_mut().zip(row_m.iter()) {
+                *a += *b;
             }
         }
         self
     }
 }
 
-impl <K: Numb> Sub for Matrix<K> {
+// operator overload -
+impl<K: Numb> Sub for Matrix<K> {
     type Output = Self;
     fn sub(mut self, m: Matrix<K>) -> Self {
         assert_eq!(self.shape(), m.shape(), "matrix shape doesn't match");
-        for (i, m2) in m.data.iter().enumerate() {
-            for (j, m3) in m2.iter().enumerate() {
-                self.data[i][j] -= *m3;
+        for (row_self, row_m) in self.data.iter_mut().zip(m.data.iter()) {
+            for (a, b) in row_self.iter_mut().zip(row_m.iter()) {
+                *a -= *b;
             }
         }
         self
     }
 }
 
-impl <K: Numb> Matrix<K> {
+impl<K: Numb> Matrix<K> {
     //return shape of the matrix
     pub fn shape(&self) -> (usize, usize) {
-        return (self.data.len(), self.data[0].len());
+        self.data
+            .first()
+            .map_or((0, 0), |row| (self.data.len(), row.len()))
     }
     // return true if matrix is square
     pub fn is_square(&self) -> bool {
-        return self.data[0].len() == self.data.len();
+        if self.data.len() == 0 {
+            false
+        } else {
+            self.data[0].len() == self.data.len()
+        }
     }
     pub fn add(&mut self, m: &Matrix<K>) {
         assert_eq!(self.shape(), m.shape(), "matrix shape doesn't match");
-        for (i, m2) in m.data.iter().enumerate() {
-            for (j, m3) in m2.iter().enumerate() {
-                self.data[i][j] += *m3;
+        for (row_self, row_m) in self.data.iter_mut().zip(m.data.iter()) {
+            for (a, b) in row_self.iter_mut().zip(row_m.iter()) {
+                *a += *b;
             }
         }
     }
     pub fn sub(&mut self, m: &Matrix<K>) {
         assert_eq!(self.shape(), m.shape(), "matrix shape doesn't match");
-        for (i, m2) in m.data.iter().enumerate() {
-            for (j, m3) in m2.iter().enumerate() {
-                self.data[i][j] -= *m3;
+        for (row_self, row_m) in self.data.iter_mut().zip(m.data.iter()) {
+            for (a, b) in row_self.iter_mut().zip(row_m.iter()) {
+                *a -= *b;
             }
         }
     }
@@ -85,20 +111,12 @@ mod tests {
     use super::Matrix;
 
     #[test]
-    fn test_shape() {
+    fn test_matrix_shape() {
         let m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         assert_eq!(m.shape(), (3, 3));
         assert_eq!(m1.shape(), (3, 3));
@@ -106,25 +124,13 @@ mod tests {
     #[test]
     fn test_matrix_add() {
         let mut m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m2 = Matrix {
-            data: vec![
-                    vec![0, 2, 4],
-                    vec![0, 2, 4],
-                    vec![0, 2, 4]
-            ]
+            data: vec![vec![0, 2, 4], vec![0, 2, 4], vec![0, 2, 4]],
         };
         m.add(&m1);
         for i in 0..m.shape().0 {
@@ -136,25 +142,13 @@ mod tests {
     #[test]
     fn test_matrix_add_overload() {
         let m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m2 = Matrix {
-            data: vec![
-                    vec![0, 2, 4],
-                    vec![0, 2, 4],
-                    vec![0, 2, 4]
-            ]
+            data: vec![vec![0, 2, 4], vec![0, 2, 4], vec![0, 2, 4]],
         };
         let m3 = m1 + m;
         for i in 0..m3.shape().0 {
@@ -166,25 +160,13 @@ mod tests {
     #[test]
     fn test_matrix_sub() {
         let mut m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 2, 4],
-                    vec![0, 2, 4],
-                    vec![0, 2, 4]
-            ]
+            data: vec![vec![0, 2, 4], vec![0, 2, 4], vec![0, 2, 4]],
         };
         let m2 = Matrix {
-            data: vec![
-                    vec![0, -1, -2],
-                    vec![0, -1, -2],
-                    vec![0, -1, -2]
-            ]
+            data: vec![vec![0, -1, -2], vec![0, -1, -2], vec![0, -1, -2]],
         };
         m.sub(&m1);
         for i in 0..m.shape().0 {
@@ -196,25 +178,13 @@ mod tests {
     #[test]
     fn test_matrix_sub_overload() {
         let m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 2, 4],
-                    vec![0, 2, 4],
-                    vec![0, 2, 4]
-            ]
+            data: vec![vec![0, 2, 4], vec![0, 2, 4], vec![0, 2, 4]],
         };
         let m2 = Matrix {
-            data: vec![
-                    vec![0, -1, -2],
-                    vec![0, -1, -2],
-                    vec![0, -1, -2]
-            ]
+            data: vec![vec![0, -1, -2], vec![0, -1, -2], vec![0, -1, -2]],
         };
         let m3 = m - m1;
         for i in 0..m3.shape().0 {
@@ -226,18 +196,10 @@ mod tests {
     #[test]
     fn test_matrix_scl() {
         let mut m = Matrix {
-            data: vec![
-                    vec![0, 1, 2],
-                    vec![0, 1, 2],
-                    vec![0, 1, 2]
-            ]
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
         };
         let m1 = Matrix {
-            data: vec![
-                    vec![0, 3, 6],
-                    vec![0, 3, 6],
-                    vec![0, 3, 6]
-            ]
+            data: vec![vec![0, 3, 6], vec![0, 3, 6], vec![0, 3, 6]],
         };
         m.scl(3);
         for i in 0..m.shape().0 {

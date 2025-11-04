@@ -16,14 +16,14 @@ impl<K: fmt::Display> fmt::Display for Vector<K> {
     }
 }
 
-// impelment ::from(Vec<K>)
+// implement ::from(Vec<K>)
 impl<K: Numb> From<Vec<K>> for Vector<K> {
     fn from(data: Vec<K>) -> Self {
         Vector { data: data }
     }
 }
 
-// impelment ::from(&[K])
+// implement ::from(&[K])
 impl<K: Numb> From<&[K]> for Vector<K> {
     fn from(slice: &[K]) -> Self {
         Vector {
@@ -32,7 +32,7 @@ impl<K: Numb> From<&[K]> for Vector<K> {
     }
 }
 
-// impelment ::from([K; N])
+// implement ::from([K; N])
 impl<K: Numb, const N: usize> From<[K; N]> for Vector<K> {
     fn from(arr: [K; N]) -> Self {
         Vector { data: arr.to_vec() }
@@ -51,8 +51,8 @@ impl<K: Numb> Add for Vector<K> {
     type Output = Self;
     fn add(mut self, v: Vector<K>) -> Self {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
-        for (i, v2) in v.data.iter().enumerate() {
-            self.data[i] += *v2;
+        for (a, b) in self.data.iter_mut().zip(v.data.iter()) {
+            *a += *b;
         }
         self
     }
@@ -63,8 +63,8 @@ impl<K: Numb> Sub for Vector<K> {
     type Output = Self;
     fn sub(mut self, v: Vector<K>) -> Self {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
-        for (i, v2) in v.data.iter().enumerate() {
-            self.data[i] -= *v2;
+        for (a, b) in self.data.iter_mut().zip(v.data.iter()) {
+            *a -= *b;
         }
         self
     }
@@ -100,7 +100,7 @@ mod tests {
     use super::Vector;
 
     #[test]
-    fn test_size() {
+    fn test_vector_size() {
         let v = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
@@ -108,7 +108,45 @@ mod tests {
     }
 
     #[test]
-    fn test_overload_add() {
+    fn test_vector_add() {
+        let mut v = Vector {
+            data: vec![0, 1, 2, 3, 4],
+        };
+        let v1 = Vector {
+            data: vec![0, 1, 2, 3, 4],
+        };
+        v.add(&v1);
+        let v2 = Vector {
+            data: vec![0, 2, 4, 6, 8],
+        };
+        // This assert would fire and test will fail.
+        // Please note, that private functions can be tested too!
+        for i in 0..v.size() {
+            assert_eq!(v2.data[i], v.data[i]);
+        }
+    }
+
+    #[test]
+    fn test_vector_sub() {
+        let mut v = Vector {
+            data: vec![0, 1, 2, 3, 4],
+        };
+        let v1 = Vector {
+            data: vec![0, 2, 3, 4, 5],
+        };
+        v.sub(&v1);
+        let v2 = Vector {
+            data: vec![0, -1, -1, -1, -1],
+        };
+        // This assert would fire and test will fail.
+        // Please note, that private functions can be tested too!
+        for i in 0..v.size() {
+            assert_eq!(v2.data[i], v.data[i]);
+        }
+    }
+
+    #[test]
+    fn test_vector_overload_add() {
         let v = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
@@ -131,7 +169,7 @@ mod tests {
     }
 
     #[test]
-    fn test_overload_sub() {
+    fn test_vector_overload_sub() {
         let v = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
@@ -154,7 +192,7 @@ mod tests {
     }
 
     #[test]
-    fn test_scl() {
+    fn test_vector_scl() {
         let mut v = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
