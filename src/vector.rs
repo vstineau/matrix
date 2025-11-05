@@ -71,6 +71,9 @@ impl<K: Numb> Sub for Vector<K> {
 }
 
 impl<K: Numb> Vector<K> {
+    pub fn zero() -> Self {
+        Vector { data: vec![K::zero] }
+    }
     //add a vector to another is just the addition of each line one by one (v1x + v2x, v1y + v2y, etc)
     pub fn add(&mut self, v: &Vector<K>) {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
