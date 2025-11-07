@@ -8,7 +8,7 @@ use matrix::tests::ex01::ex01;
 use std::io;
 //use matrix::Matrix;
 //use matrix::Vector;
-use matrix::linear_combination::linear_combination;
+
 fn main() {
     println!("please enter the exercice (ex00, ex01 etc...) : ");
     let mut input_line = String::new();

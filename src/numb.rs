@@ -19,10 +19,54 @@ pub trait Numb :
     Clone +                 // value can use .clone() method 
     Sized                   // size of Numb is known at compilation time
 {
+    fn zero() -> Self;
+    fn to_f32(&self) -> f32;
+    fn to_f64(&self) -> f64;
 
+    fn fma(a: Self, b: Self, c: Self) -> Self {
+        (a * b) + c
+    }
 }
 
-impl Numb for i32 {}
-impl Numb for i64 {}
-impl Numb for f32 {}
-impl Numb for f64 {}
+impl Numb for i32 {
+    fn zero() -> Self {0}
+    fn to_f32(&self) -> f32 {
+       *self as f32 
+    }
+    fn to_f64(&self) -> f64 {
+        *self as f64
+    }
+}
+impl Numb for i64 {
+    fn zero() -> Self {0}
+    fn to_f32(&self) -> f32 {
+       *self as f32 
+    }
+    fn to_f64(&self) -> f64 {
+        *self as f64
+    }
+}
+impl Numb for f32 {
+    fn zero() -> Self {0.0}
+    fn to_f32(&self) -> f32 {
+       *self 
+    }
+    fn to_f64(&self) -> f64 {
+        *self as f64
+    }
+    fn fma(a: Self, b: Self, c: Self) ->Self {
+        a.mul_add(b, c)
+    }
+}
+impl Numb for f64 {
+    fn zero() -> Self {0.0}
+    fn to_f32(&self) -> f32 {
+       *self as f32 
+    }
+    fn to_f64(&self) -> f64 {
+        *self 
+    }
+    fn fma(a: Self, b: Self, c: Self) ->Self {
+        a.mul_add(b, c)
+    }
+}
