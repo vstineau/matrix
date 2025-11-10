@@ -1,6 +1,6 @@
 use crate::numb::Numb;
 use std::fmt;
-use std::ops::{Add, Sub};
+use std::ops::{Add, Mul, Sub};
 
 #[derive(Clone, Debug)]
 pub struct Vector<K> {
@@ -46,6 +46,30 @@ impl<K: Numb> Vector<K> {
     }
 }
 
+//operator overload * for Vector<K> mult by Numb
+impl<K: Numb> Mul<K> for Vector<K> {
+    type Output = Self;
+    fn mul(mut self, scalar: K) -> Self {
+        for i in 0..self.data.len() {
+            self.data[i] *= scalar;
+        }
+        self
+    }
+}
+
+//operator overload * for Vector<K>
+impl<K: Numb> Mul for Vector<K> {
+    type Output = K;
+    fn mul(mut self, v: Vector<K>) -> K {
+        assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
+        let mut result = K::zero();
+        for (a, b) in self.data.iter_mut().zip(v.data.iter()) {
+            result += *a * *b;
+        }
+        result
+    }
+}
+
 //operator overload + for Vector<K>
 impl<K: Numb> Add for Vector<K> {
     type Output = Self;
@@ -78,7 +102,7 @@ impl<K: Numb> Vector<K> {
         }
         Vector { data }
     }
-   
+
     //add a vector to another is just the addition of each line one by one (v1x + v2x, v1y + v2y, etc)
     pub fn add(&mut self, v: &Vector<K>) {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
@@ -163,16 +187,12 @@ mod tests {
         };
         let s = v + v1;
         let v2 = Vector {
-            data: vec![0, 1, 2, 3, 4],
+            data: vec![0, 2, 4, 6, 8],
         };
-        let v3 = Vector {
-            data: vec![0, 1, 2, 3, 4],
-        };
-        let s1 = v2 + v3;
         // This assert would fire and test will fail.
         // Please note, that private functions can be tested too!
         for i in 0..s.size() {
-            assert_eq!(s.data[i], s1.data[i]);
+            assert_eq!(s.data[i], v2.data[i]);
         }
     }
 
@@ -184,18 +204,14 @@ mod tests {
         let v1 = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
-        let s = v - v1;
-        let v2 = Vector {
-            data: vec![0, 1, 2, 3, 4],
-        };
         let v3 = Vector {
-            data: vec![0, 1, 2, 3, 4],
+            data: vec![0, 0, 0, 0, 0],
         };
-        let s1 = v2 - v3;
+        let s = v - v1;
         // This assert would fire and test will fail.
         // Please note, that private functions can be tested too!
         for i in 0..s.size() {
-            assert_eq!(s.data[i], s1.data[i]);
+            assert_eq!(s.data[i], v3.data[i]);
         }
     }
 
@@ -204,15 +220,44 @@ mod tests {
         let mut v = Vector {
             data: vec![0, 1, 2, 3, 4],
         };
-        let mut v1 = Vector {
-            data: vec![0, 1, 2, 3, 4],
+        let v1 = Vector {
+            data: vec![0, 5, 10, 15, 20],
         };
         v.scl(5);
-        v1.scl(5);
         // This assert would fire and test will fail.
         // Please note, that private functions can be tested too!
         for i in 0..v1.size() {
             assert_eq!(v1.data[i], v.data[i]);
         }
+    }
+
+    #[test]
+    fn test_vector_scl_overload() {
+        let mut v = Vector {
+            data: vec![0, 1, 2, 3, 4],
+        };
+        let v1 = Vector {
+            data: vec![0, 5, 10, 15, 20],
+        };
+        v = v * 5;
+        // This assert would fire and test will fail.
+        // Please note, that private functions can be tested too!
+        for i in 0..v1.size() {
+            assert_eq!(v1.data[i], v.data[i]);
+        }
+    }
+
+    #[test]
+    fn test_vector_scl_product_overload() {
+        let v = Vector {
+            data: vec![2, 3, 4],
+        };
+        let v1 = Vector {
+            data: vec![1, -2, 2],
+        };
+        let res = v * v1;
+        // This assert would fire and test will fail.
+        // Please note, that private functions can be tested too!
+        assert_eq!(res, 4);
     }
 }

@@ -4,5 +4,6 @@ pub mod vector;
 pub use vector::Vector;
 pub mod numb;
 pub use numb::Numb;
-pub mod tests;
+pub mod lerp;
 pub mod linear_combination;
+pub mod tests;

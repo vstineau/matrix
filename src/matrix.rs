@@ -1,6 +1,6 @@
 use crate::numb::Numb;
 use std::fmt;
-use std::ops::{Add, Sub};
+use std::ops::{Add, Mul, Sub};
 
 #[derive(Clone, Debug)]
 pub struct Matrix<K> {
@@ -38,6 +38,42 @@ impl<K: Numb, const R: usize, const C: usize> From<[[K; C]; R]> for Matrix<K> {
     }
 }
 
+// operator overload * by Numb
+impl<K: Numb> Mul<K> for Matrix<K> {
+    type Output = Self;
+    fn mul(mut self, scalar: K) -> Self {
+        for i in 0..self.data.len() {
+            for j in 0..self.data[i].len() {
+                self.data[i][j] *= scalar;
+            }
+        }
+        self
+    }
+}
+
+// operator overload *
+impl<K: Numb> Mul for Matrix<K> {
+    type Output = Self;
+    fn mul(self, m: Matrix<K>) -> Self {
+        assert_eq!(
+            self.shape().1,
+            m.shape().0,
+            "first matrix number of column must match second matrix number of rows"
+        );
+        let mut result  = vec![vec![K::zero()]];
+        for i in 0..self.shape().0 {
+            for j in 0..m.shape().1 {
+                let mut sum = K::zero();
+                for k in 0..m.shape().0 {
+                    sum += self.data[i][k] * m.data[k][j];
+                }
+                result[i][j] = sum;
+            }
+        }
+        self
+    }
+}
+
 // operator overload +
 impl<K: Numb> Add for Matrix<K> {
     type Output = Self;
@@ -67,7 +103,7 @@ impl<K: Numb> Sub for Matrix<K> {
 }
 
 impl<K: Numb> Matrix<K> {
-    //return shape of the matrix
+    //return shape of the matrix (row, column)
     pub fn shape(&self) -> (usize, usize) {
         self.data
             .first()
@@ -193,6 +229,7 @@ mod tests {
             }
         }
     }
+
     #[test]
     fn test_matrix_scl() {
         let mut m = Matrix {
@@ -205,6 +242,43 @@ mod tests {
         for i in 0..m.shape().0 {
             for j in 0..m.shape().1 {
                 assert_eq!(m.data[i][j], m1.data[i][j]);
+            }
+        }
+    }
+
+    #[test]
+    fn test_matrix_scl_overload() {
+        let mut m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        let m1 = Matrix {
+            data: vec![vec![0, 3, 6], vec![0, 3, 6], vec![0, 3, 6]],
+        };
+        m = m * 3;
+        for i in 0..m.shape().0 {
+            for j in 0..m.shape().1 {
+                assert_eq!(m.data[i][j], m1.data[i][j]);
+            }
+        }
+    }
+
+    #[test]
+    fn test_matrix_product_overload() {
+        let mut m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        let m1 = Matrix {
+            data: vec![vec![0, 3, 6], vec![0, 3, 6], vec![0, 3, 6]],
+        };
+        let m2 = Matrix {
+            data: vec![vec![0, 9, 18], vec![0, 9, 18], vec![0, 9, 18]],
+        };
+        m = m * m1;
+        println!("{}", m);
+        println!("{}", m2);
+        for i in 0..m.shape().0 {
+            for j in 0..m.shape().1 {
+                assert_eq!(m.data[i][j], m2.data[i][j]);
             }
         }
     }
