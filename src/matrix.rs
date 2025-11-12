@@ -1,8 +1,8 @@
 use crate::numb::Numb;
 use std::fmt;
-use std::ops::{Add, Mul, Sub};
+use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Matrix<K> {
     pub data: Vec<Vec<K>>,
 }
@@ -55,22 +55,24 @@ impl<K: Numb> Mul<K> for Matrix<K> {
 impl<K: Numb> Mul for Matrix<K> {
     type Output = Self;
     fn mul(self, m: Matrix<K>) -> Self {
+        let shape_a = self.shape(); 
+        let shape_b = m.shape(); 
         assert_eq!(
-            self.shape().1,
-            m.shape().0,
+            shape_a.1,
+            shape_b.0,
             "first matrix number of column must match second matrix number of rows"
         );
-        let mut result  = vec![vec![K::zero()]];
-        for i in 0..self.shape().0 {
-            for j in 0..m.shape().1 {
+        let mut result  = vec![vec![K::zero();shape_b.1];shape_b.0];
+        for i in 0..shape_a.0 {
+            for j in 0..shape_b.1 {
                 let mut sum = K::zero();
-                for k in 0..m.shape().0 {
+                for k in 0..shape_b.0 {
                     sum += self.data[i][k] * m.data[k][j];
                 }
                 result[i][j] = sum;
             }
         }
-        self
+        Matrix { data: result }
     }
 }
 
@@ -101,6 +103,25 @@ impl<K: Numb> Sub for Matrix<K> {
         self
     }
 }
+
+
+impl<K: Numb> SubAssign for Matrix<K> {
+    fn sub_assign(&mut self, rhs: Self) {
+        self.sub(&rhs);
+    }
+}
+
+impl<K: Numb> AddAssign for Matrix<K> {
+    fn add_assign(&mut self, rhs: Self) {
+        self.add(&rhs);
+    }
+}
+
+impl<K:Numb> MulAssign<K> for Matrix<K> {
+    fn mul_assign(&mut self, rhs: K) {
+        self.scl(rhs);
+    }
+} 
 
 impl<K: Numb> Matrix<K> {
     //return shape of the matrix (row, column)

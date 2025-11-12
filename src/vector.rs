@@ -1,8 +1,8 @@
 use crate::numb::Numb;
 use std::fmt;
-use std::ops::{Add, Mul, Sub};
+use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Vector<K> {
     pub data: Vec<K>,
 }
@@ -60,10 +60,10 @@ impl<K: Numb> Mul<K> for Vector<K> {
 //operator overload * for Vector<K>
 impl<K: Numb> Mul for Vector<K> {
     type Output = K;
-    fn mul(mut self, v: Vector<K>) -> K {
+    fn mul(self, v: Vector<K>) -> K {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
         let mut result = K::zero();
-        for (a, b) in self.data.iter_mut().zip(v.data.iter()) {
+        for (a, b) in self.data.iter().zip(v.data.iter()) {
             result += *a * *b;
         }
         result
@@ -91,6 +91,27 @@ impl<K: Numb> Sub for Vector<K> {
             *a -= *b;
         }
         self
+    }
+}
+
+//operator overload -= for Vector<K>
+impl<K: Numb> SubAssign for Vector<K> {
+    fn sub_assign(&mut self, rhs: Self) {
+        self.sub(&rhs);
+    }
+}
+
+//operator overload *= for Vector<K> by Numb
+impl<K: Numb> MulAssign<K> for Vector<K> {
+    fn mul_assign(&mut self, rhs: K) {
+        self.scl(rhs);
+    }
+}
+
+//operator overload += for Vector<K>
+impl<K: Numb> AddAssign for Vector<K> {
+    fn add_assign(&mut self, rhs: Self) {
+        self.add(&rhs);
     }
 }
 
@@ -123,6 +144,14 @@ impl<K: Numb> Vector<K> {
         for i in 0..self.data.len() {
             self.data[i] *= scalar;
         }
+    }
+    pub fn dot(&self, v: Vector<K>) -> K {
+        assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
+        let mut result = K::zero();
+        for (a, b) in self.data.iter().zip(v.data.iter()) {
+            result += *a * *b;
+        }
+        result
     }
 }
 
@@ -259,5 +288,16 @@ mod tests {
         // This assert would fire and test will fail.
         // Please note, that private functions can be tested too!
         assert_eq!(res, 4);
+    }
+    #[test]
+    fn test_dot_product() {
+        let v = Vector {
+            data: vec![2, 3, 4],
+        };
+        let v1 = Vector {
+            data: vec![1, -2, 2],
+        };
+        let p = v.dot(v1);
+        assert_eq!(p, 4)
     }
 }
