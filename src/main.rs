@@ -9,6 +9,7 @@ use matrix::tests::{
     ex02::ex02,
     ex03::ex03,
     ex04::ex04,
+    ex05::ex05,
 };
 use std::io;
 //use matrix::Matrix;
@@ -26,6 +27,7 @@ fn main() {
         "ex02" => ex02(),
         "ex03" => ex03(),
         "ex04" => ex04(),
+        "ex05" => ex05(),
         _ => println!("wrong input try this format 'ex00' "),
     }
 }

@@ -6,4 +6,5 @@ pub mod numb;
 pub use numb::Numb;
 pub mod lerp;
 pub mod linear_combination;
+pub mod cosine;
 pub mod tests;

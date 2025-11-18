@@ -155,23 +155,27 @@ impl<K: Numb> Vector<K> {
     }
     //taxicab norm or manhattan norm
     pub fn norm_1(&self) -> f32 {
-       let mut res = 0f32; 
-       for a in self.data.iter() {
-            res += a.to_f32().abs();
+       let mut sum = 0f32; 
+       for a in &self.data {
+            sum += a.to_f32().abs();
         }
-        res
+        sum
     }
     //Euclidean norm 
     pub fn norm(&self) -> f32 {
        let mut res = 0f32; 
-       for a in self.data.iter() {
+       for a in &self.data {
             res  = a.to_f32().mul_add(a.to_f32(), res);
         }
-        res.powf(0.5)
+        res.sqrt()
     }
     //supremum norm
     pub fn norm_inf(&self) -> f32 {
-        0.0
+        let mut max = 0f32;
+        for a in &self.data {
+            max  =  max.max(a.to_f32().abs());
+        }
+        max
     }
 }
 
@@ -336,7 +340,18 @@ mod tests {
         let v = Vector {
             data: vec![2, 3, 4],
         };
-        let res:f64 = 29.0;
+        let res:f32 = 29.0;
         assert_eq!(v.norm(), res.sqrt());
+    }
+    #[test]
+    fn test_norm_inf() {
+        let v = Vector {
+            data: vec![2, 3, 4],
+        };
+        assert_eq!(v.norm_inf(), 4.);
+        let v = Vector {
+            data: vec![-2.90, 3.87, -84.78],
+        };
+        assert_eq!(v.norm_inf(), 84.78);
     }
 }
