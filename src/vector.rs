@@ -145,7 +145,7 @@ impl<K: Numb> Vector<K> {
             self.data[i] *= scalar;
         }
     }
-    pub fn dot(&self, v: Vector<K>) -> K {
+    pub fn dot(&self, v: &Vector<K>) -> K {
         assert_eq!(self.data.len(), v.data.len(), "vector sizes must match");
         let mut result = K::zero();
         for (a, b) in self.data.iter().zip(v.data.iter()) {
@@ -155,17 +155,17 @@ impl<K: Numb> Vector<K> {
     }
     //taxicab norm or manhattan norm
     pub fn norm_1(&self) -> f32 {
-       let mut sum = 0f32; 
-       for a in &self.data {
+        let mut sum = 0f32;
+        for a in &self.data {
             sum += a.to_f32().abs();
         }
         sum
     }
-    //Euclidean norm 
+    //Euclidean norm
     pub fn norm(&self) -> f32 {
-       let mut res = 0f32; 
-       for a in &self.data {
-            res  = a.to_f32().mul_add(a.to_f32(), res);
+        let mut res = 0f32;
+        for a in &self.data {
+            res = a.to_f32().mul_add(a.to_f32(), res);
         }
         res.sqrt()
     }
@@ -173,7 +173,7 @@ impl<K: Numb> Vector<K> {
     pub fn norm_inf(&self) -> f32 {
         let mut max = 0f32;
         for a in &self.data {
-            max  =  max.max(a.to_f32().abs());
+            max = max.max(a.to_f32().abs());
         }
         max
     }
@@ -321,7 +321,7 @@ mod tests {
         let v1 = Vector {
             data: vec![1, -2, 2],
         };
-        let p = v.dot(v1);
+        let p = v.dot(&v1);
         assert_eq!(p, 4)
     }
     #[test]
@@ -340,7 +340,7 @@ mod tests {
         let v = Vector {
             data: vec![2, 3, 4],
         };
-        let res:f32 = 29.0;
+        let res: f32 = 29.0;
         assert_eq!(v.norm(), res.sqrt());
     }
     #[test]

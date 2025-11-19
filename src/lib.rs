@@ -8,3 +8,4 @@ pub mod lerp;
 pub mod linear_combination;
 pub mod cosine;
 pub mod tests;
+pub mod cross_product;

@@ -1,4 +1,5 @@
 use crate::numb::Numb;
+use crate::Vector;
 use std::fmt;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
@@ -55,14 +56,13 @@ impl<K: Numb> Mul<K> for Matrix<K> {
 impl<K: Numb> Mul for Matrix<K> {
     type Output = Self;
     fn mul(self, m: Matrix<K>) -> Self {
-        let shape_a = self.shape(); 
-        let shape_b = m.shape(); 
+        let shape_a = self.shape();
+        let shape_b = m.shape();
         assert_eq!(
-            shape_a.1,
-            shape_b.0,
+            shape_a.1, shape_b.0,
             "first matrix number of column must match second matrix number of rows"
         );
-        let mut result  = vec![vec![K::zero();shape_b.1];shape_b.0];
+        let mut result = vec![vec![K::zero(); shape_b.1]; shape_b.0];
         for i in 0..shape_a.0 {
             for j in 0..shape_b.1 {
                 let mut sum = K::zero();
@@ -104,7 +104,6 @@ impl<K: Numb> Sub for Matrix<K> {
     }
 }
 
-
 impl<K: Numb> SubAssign for Matrix<K> {
     fn sub_assign(&mut self, rhs: Self) {
         self.sub(&rhs);
@@ -117,11 +116,11 @@ impl<K: Numb> AddAssign for Matrix<K> {
     }
 }
 
-impl<K:Numb> MulAssign<K> for Matrix<K> {
+impl<K: Numb> MulAssign<K> for Matrix<K> {
     fn mul_assign(&mut self, rhs: K) {
         self.scl(rhs);
     }
-} 
+}
 
 impl<K: Numb> Matrix<K> {
     //return shape of the matrix (row, column)
@@ -160,6 +159,39 @@ impl<K: Numb> Matrix<K> {
                 self.data[i][j] *= a;
             }
         }
+    }
+    pub fn mul_vec(&self, vec: &Vector::<K>) -> Vector<K> {
+        assert_eq!(self.shape().1, vec.size(), "matrix number of column must match vector size");
+        let mut result = Vector::zero(vec.size());
+
+        for i in 0..vec.size() {
+            let mut sum = K::zero();
+            for (m_row, v) in self.data[i].iter().zip(vec.data.iter()) {
+                sum += *v * *m_row
+            } 
+            result.data[i] = sum;
+        }
+        result
+    }
+    pub fn mul_mat(&self, mat: &Matrix::<K>) -> Matrix<K> {
+       let shape_a = self.shape();
+       let shape_b = mat.shape();
+       assert_eq!(
+           shape_a.1, shape_b.0,
+           "first matrix number of column must match second matrix number of rows"
+       );
+       let mut result = vec![vec![K::zero(); shape_b.1]; shape_b.0];
+       for i in 0..shape_a.0 {
+           for j in 0..shape_b.1 {
+               let mut sum = K::zero();
+               for k in 0..shape_b.0 {
+                   sum += self.data[i][k] * mat.data[k][j];
+               }
+               result[i][j] = sum;
+           }
+       }
+       Matrix { data: result }
+
     }
 }
 

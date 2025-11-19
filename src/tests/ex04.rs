@@ -11,4 +11,3 @@ pub fn ex04() {
     println!("{}, {}, {}", u.norm_1(), u.norm(), u.norm_inf());
     // 3.0, 2.236068, 2.0
 }
-
