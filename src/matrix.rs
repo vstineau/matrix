@@ -52,6 +52,22 @@ impl<K: Numb> Mul<K> for Matrix<K> {
     }
 }
 
+// operator overload * by Vector
+impl<K: Numb> Mul<Vector<K>> for Matrix<K> {
+    type Output = Vector<K>;
+    fn mul(self, rhs: Vector<K>) -> Self::Output {        assert_eq!(self.shape().1, rhs.size(), "matrix number of column must match vector size");
+        let mut result = Vector::zero(rhs.size());
+
+        for i in 0..rhs.size() {
+            let mut sum = K::zero();
+            for (m_row, v) in self.data[i].iter().zip(rhs.data.iter()) {
+                sum += *v * *m_row
+            } 
+            result.data[i] = sum;
+        }
+        result
+    }
+}
 // operator overload *
 impl<K: Numb> Mul for Matrix<K> {
     type Output = Self;
@@ -193,12 +209,45 @@ impl<K: Numb> Matrix<K> {
        Matrix { data: result }
 
     }
+    pub fn trace(&self) -> K {
+        assert!(self.is_square(), "matrix must be square for this operation");
+        let mut sum = K::zero();
+        let size = self.shape().0;
+        for i in 0..size {
+            sum += self.data[i][i];
+        }
+        sum
+    }
+    pub fn transpose(&self) -> Matrix<K> {
+        let shape = self.shape();
+
+        let mut result = vec![vec![K::zero(); shape.0]; shape.1];
+
+        for i in 0..shape.0 {
+            for j in 0..shape.1 {
+                result[j][i] = self.data[i][j];
+            }
+        }
+        Matrix { data: result }
+    }
+    pub fn determinant(&self) -> K {
+        todo!()
+    }
+    pub fn inverse(&self) -> Matrix<K> {
+        todo!()
+    }
+    pub fn row_echelon(&mut self) -> Matrix<K> {
+        todo!()
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::Matrix;
 
+    #[test]
+    fn test_determinant(){
+    }
     #[test]
     fn test_matrix_shape() {
         let m = Matrix {

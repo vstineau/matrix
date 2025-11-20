@@ -3,7 +3,7 @@
 #![deny(clippy::panic)]
 #![deny(unused_must_use)]
 
-use matrix::tests::{ex00::ex00, ex01::ex01, ex02::ex02, ex03::ex03, ex04::ex04, ex05::ex05, ex06::ex06, ex07::ex07};
+use matrix::tests::{ex00::ex00, ex01::ex01, ex02::ex02, ex03::ex03, ex04::ex04, ex05::ex05, ex06::ex06, ex07::ex07, ex08::ex08, ex09::ex09, ex10::ex10};
 use std::io;
 //use matrix::Matrix;
 //use matrix::Vector;
@@ -23,6 +23,9 @@ fn main() {
         "ex05" => ex05(),
         "ex06" => ex06(),
         "ex07" => ex07(),
+        "ex08" => ex08(),
+        "ex09" => ex09(),
+        "ex10" => ex10(),
         _ => println!("wrong input try this format 'ex00' "),
     }
 }
