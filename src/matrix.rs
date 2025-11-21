@@ -1,7 +1,9 @@
 use crate::numb::Numb;
 use crate::Vector;
 use std::fmt;
+use std::mem::swap;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
+use std::ptr::swap;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Matrix<K> {
@@ -230,13 +232,36 @@ impl<K: Numb> Matrix<K> {
         }
         Matrix { data: result }
     }
-    pub fn determinant(&self) -> K {
+    fn det2x2(&self) -> K {
         todo!()
+    }
+    fn det3x3(&self) -> K {
+        todo!()
+    }
+    fn det4x4(&self) -> K {
+        todo!()
+    }
+    fn detNxN(&self) -> K {
+        todo!()
+    }
+    pub fn determinant(&self) -> K {
+        let shape = self.shape();
+        match shape {
+            (2,2) => self.det2x2(),
+            (3,3) => self.det3x3(),
+            (4,4) => self.det4x4(),
+            _ => self.detNxN(),
+        }
     }
     pub fn inverse(&self) -> Matrix<K> {
         todo!()
     }
     pub fn row_echelon(&mut self) -> Matrix<K> {
+        let mut i = 1;
+        while self.data[0][0] != K::zero() {
+            self.data.swap(0, i);
+            i+=1;
+        }
         todo!()
     }
 }
