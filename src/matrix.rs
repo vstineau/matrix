@@ -1,9 +1,7 @@
 use crate::numb::Numb;
 use crate::Vector;
 use std::fmt;
-use std::mem::swap;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
-use std::ptr::swap;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Matrix<K> {
@@ -256,13 +254,78 @@ impl<K: Numb> Matrix<K> {
     pub fn inverse(&self) -> Matrix<K> {
         todo!()
     }
-    pub fn row_echelon(&mut self) -> Matrix<K> {
-        let mut i = 1;
-        while self.data[0][0] != K::zero() {
-            self.data.swap(0, i);
-            i+=1;
+    pub fn row_echelon(&self) -> Matrix<K> {        // find first pivot by searching non nul value then swaping rows 
+        let row_nb = self.shape().0;
+        let col_nb = self.shape().1;
+        let mut result = self.clone();
+        let mut r_pivot = 0;
+        for c_pivot in 0..col_nb {
+            for i in r_pivot..row_nb {
+                if result.data[i][c_pivot] > K::zero() {
+                    result.data.swap(r_pivot, i);
+                    break ;
+                }
+            }
+            //set to 0 all the value below the pivot on pivot column 
+            for i in 0..row_nb {
+                if i == r_pivot {
+                    continue;
+                }
+                let factor  = result.data[i][c_pivot];
+                for j in c_pivot..col_nb {
+                    result.data[i][j] = result.data[i][j] - factor * result.data[r_pivot][j];
+                }
+            }
+            r_pivot += 1;
+            if r_pivot >= row_nb {
+                break ;
+            }
         }
-        todo!()
+        result
+}
+    pub fn reduce_row_echelon(&self) -> Matrix<K> {
+        // find better first pivot by searching the max abs value then swaping rows 
+        let row_nb = self.shape().0;
+        let col_nb = self.shape().1;
+        let mut result = self.clone();
+        let mut r_pivot = 0;
+        for c_pivot in 0..col_nb {
+            let mut max_row_index = r_pivot;
+            let mut max_val = result.data[r_pivot][c_pivot].abs();
+            for i in (r_pivot + 1)..row_nb {
+                if result.data[i][c_pivot].abs() > max_val
+                {
+                    max_val  = result.data[i][c_pivot].abs();
+                    max_row_index = i;
+                }
+            }
+            if max_val == K::zero() {
+                continue ;
+            }
+            if max_row_index != r_pivot {
+                result.data.swap(r_pivot, max_row_index);
+            }
+            let pivot = result.data[r_pivot][c_pivot];
+            //normalize the pivot line to set pivot to 1
+            for a in result.data[r_pivot].iter_mut() {
+                *a /= pivot;
+            }
+            //set to 0 all the value below the pivot on pivot column 
+            for i in 0..row_nb {
+                if i == r_pivot {
+                    continue;
+                }
+                let factor  = result.data[i][c_pivot];
+                for j in c_pivot..col_nb {
+                    result.data[i][j] = result.data[i][j] - factor * result.data[r_pivot][j];
+                }
+            }
+            r_pivot += 1;
+            if r_pivot >= row_nb {
+                break ;
+            }
+        }
+        result
     }
 }
 

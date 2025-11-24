@@ -20,6 +20,8 @@ pub trait Numb :
     Sized                   // size of Numb is known at compilation time
 {
     fn zero() -> Self;
+    fn one() -> Self;
+    fn abs(&self) -> Self;
     fn to_f32(&self) -> f32;
     fn to_f64(&self) -> f64;
 
@@ -32,6 +34,15 @@ impl Numb for i32 {
     fn zero() -> Self {
         0
     }
+    fn one() -> Self {
+        1
+    }
+    fn abs(&self) -> Self {
+        if *self >= Self::zero() {
+            *self
+        }
+        else {-self}
+    }
     fn to_f32(&self) -> f32 {
         *self as f32
     }
@@ -43,6 +54,15 @@ impl Numb for i64 {
     fn zero() -> Self {
         0
     }
+    fn one() -> Self {
+        1
+    }
+    fn abs(&self) -> Self {
+        if *self >= Self::zero() {
+            *self
+        }
+        else {-self}
+    }
     fn to_f32(&self) -> f32 {
         *self as f32
     }
@@ -53,6 +73,15 @@ impl Numb for i64 {
 impl Numb for f32 {
     fn zero() -> Self {
         0.0
+    }
+    fn one() -> Self {
+        1.
+    }
+    fn abs(&self) -> Self {
+        if *self >= Self::zero() {
+            *self
+        }
+        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self
@@ -67,6 +96,15 @@ impl Numb for f32 {
 impl Numb for f64 {
     fn zero() -> Self {
         0.0
+    }
+    fn one() -> Self {
+        1.
+    }
+    fn abs(&self) -> Self {
+        if *self >= Self::zero() {
+            *self
+        }
+        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self as f32
