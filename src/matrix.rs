@@ -239,7 +239,7 @@ impl<K: Numb> Matrix<K> {
     fn det4x4(&self) -> K {
         todo!()
     }
-    fn detNxN(&self) -> K {
+    fn detnxn(&self) -> K {
         todo!()
     }
     pub fn determinant(&self) -> K {
@@ -248,26 +248,32 @@ impl<K: Numb> Matrix<K> {
             (2,2) => self.det2x2(),
             (3,3) => self.det3x3(),
             (4,4) => self.det4x4(),
-            _ => self.detNxN(),
+            _ => self.detnxn(),
         }
     }
     pub fn inverse(&self) -> Matrix<K> {
         todo!()
     }
+    //https://en.wikipedia.org/wiki/Gaussian_elimination
+    //https://fr.wikipedia.org/wiki/%C3%89limination_de_Gauss-Jordan
     pub fn row_echelon(&self) -> Matrix<K> {        // find first pivot by searching non nul value then swaping rows 
-        let row_nb = self.shape().0;
-        let col_nb = self.shape().1;
+        let (row_nb, col_nb)= self.shape();
         let mut result = self.clone();
         let mut r_pivot = 0;
+        let eps = 1e-12;
         for c_pivot in 0..col_nb {
             for i in r_pivot..row_nb {
-                if result.data[i][c_pivot] > K::zero() {
+                if result.data[i][c_pivot].abs().to_f64() > eps {
                     result.data.swap(r_pivot, i);
                     break ;
                 }
             }
             //set to 0 all the value below the pivot on pivot column 
-            for i in 0..row_nb {
+            let pivot = result.data[r_pivot][c_pivot];
+            if pivot.abs().to_f64() <= eps {
+                continue;
+            }
+            for i in r_pivot..row_nb {
                 if i == r_pivot {
                     continue;
                 }
@@ -285,8 +291,8 @@ impl<K: Numb> Matrix<K> {
 }
     pub fn reduce_row_echelon(&self) -> Matrix<K> {
         // find better first pivot by searching the max abs value then swaping rows 
-        let row_nb = self.shape().0;
-        let col_nb = self.shape().1;
+        let (row_nb, col_nb)= self.shape();
+        let eps = 1e-12;
         let mut result = self.clone();
         let mut r_pivot = 0;
         for c_pivot in 0..col_nb {
@@ -299,13 +305,16 @@ impl<K: Numb> Matrix<K> {
                     max_row_index = i;
                 }
             }
-            if max_val == K::zero() {
+            if max_val.to_f64() <= eps {
                 continue ;
             }
             if max_row_index != r_pivot {
                 result.data.swap(r_pivot, max_row_index);
             }
             let pivot = result.data[r_pivot][c_pivot];
+            if pivot.abs().to_f64() <= eps {
+                continue;
+            }
             //normalize the pivot line to set pivot to 1
             for a in result.data[r_pivot].iter_mut() {
                 *a /= pivot;
