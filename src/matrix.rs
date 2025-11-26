@@ -1,6 +1,7 @@
 use crate::numb::Numb;
 use crate::Vector;
 use std::fmt;
+use std::io::Error;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -231,28 +232,80 @@ impl<K: Numb> Matrix<K> {
         Matrix { data: result }
     }
     fn det2x2(&self) -> K {
-        todo!()
+        self.data[0][0] * self.data[1][1] - self.data[0][1] * self.data[0][1]
     }
     fn det3x3(&self) -> K {
-        todo!()
+        let d1 = self.data[0][0] * self.data[1][1] * self.data[2][2];
+        let d2 = self.data[0][1] * self.data[1][2] * self.data[2][0];
+        let d3 = self.data[0][2] * self.data[1][0] * self.data[2][1];
+        let d4 = self.data[2][0] * self.data[1][1] * self.data[0][2];
+        let d5 = self.data[2][1] * self.data[1][2] * self.data[0][0];
+        let d6 = self.data[2][2] * self.data[1][0] * self.data[0][1];
+
+        d1 + d2 + d3 - d4 - d5 - d6
     }
     fn det4x4(&self) -> K {
-        todo!()
+        let (row_nb, col_nb)= self.shape();
+        let mut result = self.clone();
+        let mut r_pivot = 0;
+        let mut row_swap = K::one();
+        let eps = 1e-12;
+        for c_pivot in 0..col_nb {
+            for i in r_pivot..row_nb {
+                if result.data[i][c_pivot].abs().to_f64() > eps {
+                    if i != r_pivot {
+                        result.data.swap(r_pivot, i);
+                        row_swap = -row_swap;
+                    }
+                    break ;
+                }
+            }
+            //set to 0 all the value below the pivot on pivot column 
+            let pivot = result.data[r_pivot][c_pivot];
+            if pivot.abs().to_f64() <= eps {
+                continue;
+            }
+            for i in (r_pivot + 1)..row_nb {
+                let factor  = result.data[i][c_pivot] / pivot;
+                if factor.abs().to_f64() <= eps {
+                    continue;
+                }
+                for j in c_pivot..col_nb {
+                    result.data[i][j] = result.data[i][j] - factor * result.data[r_pivot][j];
+                }
+            }
+            r_pivot += 1;
+            if r_pivot >= row_nb {
+                break ;
+            }
+        }
+        result.data[0][0] * result.data[1][1] *result.data[2][2] * result.data[3][3] * row_swap 
     }
-    fn detnxn(&self) -> K {
-        todo!()
-    }
+    //https://uel.unisciel.fr/physique/outils_nancy/outils_nancy_ch11/co/apprendre_ch11_15.html
     pub fn determinant(&self) -> K {
+        assert!(self.is_square(), "matrix should be square to calculate the determinant");
         let shape = self.shape();
         match shape {
             (2,2) => self.det2x2(),
             (3,3) => self.det3x3(),
             (4,4) => self.det4x4(),
-            _ => self.detnxn(),
+            _ => panic!("error you cant compute the determinant of a matrix superior to 4x4 "),
         }
     }
-    pub fn inverse(&self) -> Matrix<K> {
-        todo!()
+    fn inverse(&mut self) -> Result<Matrix<K>, Error> {
+        if self.is_square() ==  false || self.determinant() == K::zero() {
+            Err("error: matrix is not square or singular")
+        }
+        let mut result = self.clone();
+        let rref = self.reduce_row_echelon();
+
+        for (a, b) in result.data.iter_mut().zip(rref.data.iter())
+        {
+            for (a1, b1) in a.iter_mut().zip(b.iter()){
+                *a1 = *b1;
+            }
+        }
+        result
     }
     //https://en.wikipedia.org/wiki/Gaussian_elimination
     //https://fr.wikipedia.org/wiki/%C3%89limination_de_Gauss-Jordan
@@ -264,7 +317,9 @@ impl<K: Numb> Matrix<K> {
         for c_pivot in 0..col_nb {
             for i in r_pivot..row_nb {
                 if result.data[i][c_pivot].abs().to_f64() > eps {
-                    result.data.swap(r_pivot, i);
+                    if i != r_pivot {
+                        result.data.swap(r_pivot, i);
+                    }
                     break ;
                 }
             }
@@ -273,11 +328,11 @@ impl<K: Numb> Matrix<K> {
             if pivot.abs().to_f64() <= eps {
                 continue;
             }
-            for i in r_pivot..row_nb {
-                if i == r_pivot {
+            for i in (r_pivot + 1)..row_nb {
+                let factor  = result.data[i][c_pivot] / pivot;
+                if factor.abs().to_f64() <= eps {
                     continue;
                 }
-                let factor  = result.data[i][c_pivot];
                 for j in c_pivot..col_nb {
                     result.data[i][j] = result.data[i][j] - factor * result.data[r_pivot][j];
                 }
@@ -288,7 +343,7 @@ impl<K: Numb> Matrix<K> {
             }
         }
         result
-}
+    }
     pub fn reduce_row_echelon(&self) -> Matrix<K> {
         // find better first pivot by searching the max abs value then swaping rows 
         let (row_nb, col_nb)= self.shape();
