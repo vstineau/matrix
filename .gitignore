@@ -1,6 +1,7 @@
 /# Fichiers et dossiers générés par Cargo
 /target/
 
+matrix_display
 # Fichiers de configuration d'éditeur (VS Code, IntelliJ, etc.)
 **/*.rs.bk
 .idea/

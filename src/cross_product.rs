@@ -1,10 +1,14 @@
-use crate::Vector;
 use crate::Numb;
+use crate::Vector;
 
-pub fn cross_product<K>(u: &Vector<K>, v: &Vector<K>) -> Vector::<K>
-where K: Numb,
+pub fn cross_product<K>(u: &Vector<K>, v: &Vector<K>) -> Vector<K>
+where
+    K: Numb,
 {
-    assert!(u.size() == 3 && v.size() == 3, "both vectors has to be vector of size 3");
+    assert!(
+        u.size() == 3 && v.size() == 3,
+        "both vectors has to be vector of size 3"
+    );
     let mut res = Vector::zero(3);
     res.data[0] = u.data[1] * v.data[2] - v.data[1] * u.data[2];
     res.data[1] = u.data[2] * v.data[0] - v.data[2] * u.data[0];

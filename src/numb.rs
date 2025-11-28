@@ -40,8 +40,9 @@ impl Numb for i32 {
     fn abs(&self) -> Self {
         if *self >= Self::zero() {
             *self
+        } else {
+            -self
         }
-        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self as f32
@@ -60,8 +61,9 @@ impl Numb for i64 {
     fn abs(&self) -> Self {
         if *self >= Self::zero() {
             *self
+        } else {
+            -self
         }
-        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self as f32
@@ -80,8 +82,9 @@ impl Numb for f32 {
     fn abs(&self) -> Self {
         if *self >= Self::zero() {
             *self
+        } else {
+            -self
         }
-        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self
@@ -103,8 +106,9 @@ impl Numb for f64 {
     fn abs(&self) -> Self {
         if *self >= Self::zero() {
             *self
+        } else {
+            -self
         }
-        else {-self}
     }
     fn to_f32(&self) -> f32 {
         *self as f32

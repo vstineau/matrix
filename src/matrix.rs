@@ -1,22 +1,39 @@
 use crate::numb::Numb;
 use crate::Vector;
 use std::fmt;
-use std::io::Error;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Sub, SubAssign};
+
+#[derive(Debug)]
+pub enum MatrixError {
+    SingularMatrix,
+    MatrixNotSquare,
+    Msg(String),
+}
+
+impl fmt::Display for MatrixError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            MatrixError::SingularMatrix => writeln!(f, "Matrix is singular"),
+            MatrixError::MatrixNotSquare => writeln!(f, "Matrix is not square"),
+            MatrixError::Msg(s) => writeln!(f, "{}", s),
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Matrix<K> {
     pub data: Vec<Vec<K>>,
 }
 
-impl<K: fmt::Display> fmt::Display for Matrix<K> {
+impl<K: Numb + fmt::Display> fmt::Display for Matrix<K> {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         for row in &self.data {
-            write!(f, "[ ")?;
+           //write!(f, "[ ")?;
             for nb in row {
-                write!(f, "{:.1}, ", nb)?
+                write!(f, "{}, ", nb.to_f32())?
             }
-            writeln!(f, "]")?;
+            writeln!(f)?;
+            //writeln!(f, "]")?;
         }
         Ok(())
     }
@@ -56,14 +73,19 @@ impl<K: Numb> Mul<K> for Matrix<K> {
 // operator overload * by Vector
 impl<K: Numb> Mul<Vector<K>> for Matrix<K> {
     type Output = Vector<K>;
-    fn mul(self, rhs: Vector<K>) -> Self::Output {        assert_eq!(self.shape().1, rhs.size(), "matrix number of column must match vector size");
+    fn mul(self, rhs: Vector<K>) -> Self::Output {
+        assert_eq!(
+            self.shape().1,
+            rhs.size(),
+            "matrix number of column must match vector size"
+        );
         let mut result = Vector::zero(rhs.size());
 
         for i in 0..rhs.size() {
             let mut sum = K::zero();
             for (m_row, v) in self.data[i].iter().zip(rhs.data.iter()) {
                 sum += *v * *m_row
-            } 
+            }
             result.data[i] = sum;
         }
         result
@@ -140,6 +162,16 @@ impl<K: Numb> MulAssign<K> for Matrix<K> {
 }
 
 impl<K: Numb> Matrix<K> {
+    pub fn is_zero_matrix(&self) -> bool {
+        for a in self.data.iter() {
+            for b in a.iter() {
+                if *b != K::zero() {
+                    return false;
+                }
+            }
+        }
+        true
+    }
     //return shape of the matrix (row, column)
     pub fn shape(&self) -> (usize, usize) {
         self.data
@@ -177,38 +209,41 @@ impl<K: Numb> Matrix<K> {
             }
         }
     }
-    pub fn mul_vec(&self, vec: &Vector::<K>) -> Vector<K> {
-        assert_eq!(self.shape().1, vec.size(), "matrix number of column must match vector size");
+    pub fn mul_vec(&self, vec: &Vector<K>) -> Vector<K> {
+        assert_eq!(
+            self.shape().1,
+            vec.size(),
+            "matrix number of column must match vector size"
+        );
         let mut result = Vector::zero(vec.size());
 
         for i in 0..vec.size() {
             let mut sum = K::zero();
             for (m_row, v) in self.data[i].iter().zip(vec.data.iter()) {
                 sum += *v * *m_row
-            } 
+            }
             result.data[i] = sum;
         }
         result
     }
-    pub fn mul_mat(&self, mat: &Matrix::<K>) -> Matrix<K> {
-       let shape_a = self.shape();
-       let shape_b = mat.shape();
-       assert_eq!(
-           shape_a.1, shape_b.0,
-           "first matrix number of column must match second matrix number of rows"
-       );
-       let mut result = vec![vec![K::zero(); shape_b.1]; shape_b.0];
-       for i in 0..shape_a.0 {
-           for j in 0..shape_b.1 {
-               let mut sum = K::zero();
-               for k in 0..shape_b.0 {
-                   sum += self.data[i][k] * mat.data[k][j];
-               }
-               result[i][j] = sum;
-           }
-       }
-       Matrix { data: result }
-
+    pub fn mul_mat(&self, mat: &Matrix<K>) -> Matrix<K> {
+        let shape_a = self.shape();
+        let shape_b = mat.shape();
+        assert_eq!(
+            shape_a.1, shape_b.0,
+            "first matrix number of column must match second matrix number of rows"
+        );
+        let mut result = vec![vec![K::zero(); shape_b.1]; shape_b.0];
+        for i in 0..shape_a.0 {
+            for j in 0..shape_b.1 {
+                let mut sum = K::zero();
+                for k in 0..shape_b.0 {
+                    sum += self.data[i][k] * mat.data[k][j];
+                }
+                result[i][j] = sum;
+            }
+        }
+        Matrix { data: result }
     }
     pub fn trace(&self) -> K {
         assert!(self.is_square(), "matrix must be square for this operation");
@@ -245,7 +280,7 @@ impl<K: Numb> Matrix<K> {
         d1 + d2 + d3 - d4 - d5 - d6
     }
     fn det4x4(&self) -> K {
-        let (row_nb, col_nb)= self.shape();
+        let (row_nb, col_nb) = self.shape();
         let mut result = self.clone();
         let mut r_pivot = 0;
         let mut row_swap = K::one();
@@ -257,16 +292,16 @@ impl<K: Numb> Matrix<K> {
                         result.data.swap(r_pivot, i);
                         row_swap = -row_swap;
                     }
-                    break ;
+                    break;
                 }
             }
-            //set to 0 all the value below the pivot on pivot column 
+            //set to 0 all the value below the pivot on pivot column
             let pivot = result.data[r_pivot][c_pivot];
             if pivot.abs().to_f64() <= eps {
                 continue;
             }
             for i in (r_pivot + 1)..row_nb {
-                let factor  = result.data[i][c_pivot] / pivot;
+                let factor = result.data[i][c_pivot] / pivot;
                 if factor.abs().to_f64() <= eps {
                     continue;
                 }
@@ -276,41 +311,63 @@ impl<K: Numb> Matrix<K> {
             }
             r_pivot += 1;
             if r_pivot >= row_nb {
-                break ;
+                break;
             }
         }
-        result.data[0][0] * result.data[1][1] *result.data[2][2] * result.data[3][3] * row_swap 
+        result.data[0][0] * result.data[1][1] * result.data[2][2] * result.data[3][3] * row_swap
     }
     //https://uel.unisciel.fr/physique/outils_nancy/outils_nancy_ch11/co/apprendre_ch11_15.html
     pub fn determinant(&self) -> K {
-        assert!(self.is_square(), "matrix should be square to calculate the determinant");
+        assert!(
+            self.is_square(),
+            "matrix should be square to calculate the determinant"
+        );
         let shape = self.shape();
         match shape {
-            (2,2) => self.det2x2(),
-            (3,3) => self.det3x3(),
-            (4,4) => self.det4x4(),
+            (2, 2) => self.det2x2(),
+            (3, 3) => self.det3x3(),
+            (4, 4) => self.det4x4(),
             _ => panic!("error you cant compute the determinant of a matrix superior to 4x4 "),
         }
     }
-    fn inverse(&mut self) -> Result<Matrix<K>, Error> {
-        if self.is_square() ==  false || self.determinant() == K::zero() {
-            Err("error: matrix is not square or singular")
+    //https://fr.wikipedia.org/wiki/%C3%89limination_de_Gauss-Jordan#Calcul_de_l'inverse_d'une_matrice_carr%C3%A9e
+    pub fn inverse(&mut self) -> Result<Matrix<K>, MatrixError> {
+        if self.is_square() == false {
+            return Err(MatrixError::MatrixNotSquare);
         }
-        let mut result = self.clone();
-        let rref = self.reduce_row_echelon();
-
-        for (a, b) in result.data.iter_mut().zip(rref.data.iter())
-        {
-            for (a1, b1) in a.iter_mut().zip(b.iter()){
+        if self.determinant() == K::zero() {
+            return Err(MatrixError::SingularMatrix);
+        }
+        let shape = self.shape();
+        let mut augmented = Matrix::from(vec![vec![K::zero(); shape.1 * 2]; shape.0]);
+        for (a, b) in augmented.data.iter_mut().zip(self.data.iter()) {
+            for (a1, b1) in a.iter_mut().zip(b.iter()) {
                 *a1 = *b1;
             }
         }
-        result
+        for i in 0..shape.0 {
+            for j in shape.1..shape.1 * 2 {
+                if i == (j - shape.1) {
+                    augmented.data[i][j] = K::one();
+                } else {
+                    augmented.data[i][j] = K::zero()
+                }
+            }
+        }
+        let rref = augmented.reduce_row_echelon();
+
+        for (a, b) in self.data.iter_mut().zip(rref.data.iter()) {
+            for (a1, b1) in a.iter_mut().zip(b[shape.1..].iter()) {
+                *a1 = *b1;
+            }
+        }
+        Ok(self.clone())
     }
     //https://en.wikipedia.org/wiki/Gaussian_elimination
     //https://fr.wikipedia.org/wiki/%C3%89limination_de_Gauss-Jordan
-    pub fn row_echelon(&self) -> Matrix<K> {        // find first pivot by searching non nul value then swaping rows 
-        let (row_nb, col_nb)= self.shape();
+    pub fn row_echelon(&self) -> Matrix<K> {
+        // find first pivot by searching non nul value then swaping rows
+        let (row_nb, col_nb) = self.shape();
         let mut result = self.clone();
         let mut r_pivot = 0;
         let eps = 1e-12;
@@ -320,16 +377,16 @@ impl<K: Numb> Matrix<K> {
                     if i != r_pivot {
                         result.data.swap(r_pivot, i);
                     }
-                    break ;
+                    break;
                 }
             }
-            //set to 0 all the value below the pivot on pivot column 
+            //set to 0 all the value below the pivot on pivot column
             let pivot = result.data[r_pivot][c_pivot];
             if pivot.abs().to_f64() <= eps {
                 continue;
             }
             for i in (r_pivot + 1)..row_nb {
-                let factor  = result.data[i][c_pivot] / pivot;
+                let factor = result.data[i][c_pivot] / pivot;
                 if factor.abs().to_f64() <= eps {
                     continue;
                 }
@@ -339,14 +396,14 @@ impl<K: Numb> Matrix<K> {
             }
             r_pivot += 1;
             if r_pivot >= row_nb {
-                break ;
+                break;
             }
         }
         result
     }
     pub fn reduce_row_echelon(&self) -> Matrix<K> {
-        // find better first pivot by searching the max abs value then swaping rows 
-        let (row_nb, col_nb)= self.shape();
+        // find better first pivot by searching the max abs value then swaping rows
+        let (row_nb, col_nb) = self.shape();
         let eps = 1e-12;
         let mut result = self.clone();
         let mut r_pivot = 0;
@@ -354,14 +411,13 @@ impl<K: Numb> Matrix<K> {
             let mut max_row_index = r_pivot;
             let mut max_val = result.data[r_pivot][c_pivot].abs();
             for i in (r_pivot + 1)..row_nb {
-                if result.data[i][c_pivot].abs() > max_val
-                {
-                    max_val  = result.data[i][c_pivot].abs();
+                if result.data[i][c_pivot].abs() > max_val {
+                    max_val = result.data[i][c_pivot].abs();
                     max_row_index = i;
                 }
             }
             if max_val.to_f64() <= eps {
-                continue ;
+                continue;
             }
             if max_row_index != r_pivot {
                 result.data.swap(r_pivot, max_row_index);
@@ -374,22 +430,38 @@ impl<K: Numb> Matrix<K> {
             for a in result.data[r_pivot].iter_mut() {
                 *a /= pivot;
             }
-            //set to 0 all the value below the pivot on pivot column 
+            //set to 0 all the value below the pivot on pivot column
             for i in 0..row_nb {
                 if i == r_pivot {
                     continue;
                 }
-                let factor  = result.data[i][c_pivot];
+                let factor = result.data[i][c_pivot];
                 for j in c_pivot..col_nb {
                     result.data[i][j] = result.data[i][j] - factor * result.data[r_pivot][j];
                 }
             }
             r_pivot += 1;
             if r_pivot >= row_nb {
-                break ;
+                break;
             }
         }
         result
+    }
+    pub fn rank(self) -> usize {
+        if self.is_zero_matrix() {
+            return 0;
+        }
+        let mut rank = 0usize;
+        let row_echelon_form = self.row_echelon();
+        for a in row_echelon_form.data.iter() {
+            for b in a.iter() {
+                if *b != K::zero() {
+                    rank += 1;
+                    break;
+                }
+            }
+        }
+        rank
     }
 }
 
@@ -398,8 +470,7 @@ mod tests {
     use super::Matrix;
 
     #[test]
-    fn test_determinant(){
-    }
+    fn test_determinant() {}
     #[test]
     fn test_matrix_shape() {
         let m = Matrix {

@@ -1,6 +1,5 @@
-
-use crate::Vector;
 use crate::cross_product::cross_product;
+use crate::Vector;
 
 pub fn ex06() {
     let u = Vector::from([0., 0., 1.]);
