@@ -28,5 +28,17 @@ mod test {
         let res = Vector::from([-4, 0, 0]);
 
         assert_eq!(cross_product(&v1, &v2), res);
+
+        let v1 = Vector::from([1, 2, 3]);
+        let v2 = Vector::from([4, 5, 6]);
+        let res = Vector::from([-3, 6, -3]);
+
+        assert_eq!(cross_product(&v1, &v2), res);
+
+        let v1 = Vector::from([1, 0, 0]);
+        let v2 = Vector::from([0, 1, 0]);
+        let res = Vector::from([0, 0, 1]);
+
+        assert_eq!(cross_product(&v1, &v2), res);
     }
 }

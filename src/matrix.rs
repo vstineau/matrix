@@ -607,4 +607,35 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn test_mul_mat() {
+        let m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        let m1 = Matrix {
+            data: vec![vec![0, 3, 6], vec![0, 3, 6], vec![0, 3, 6]],
+        };
+        let res = Matrix {
+            data: vec![vec![0, 9, 18], vec![0, 9, 18], vec![0, 9, 18]],
+        };
+        assert_eq!(m1.mul_mat(&m), res)
+    }
+
+    #[test]
+    fn test_trace() {
+        let m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        assert_eq!(m.trace(), 3);
+        let m = Matrix {
+            data: vec![vec![1, 3, 6], vec![0, 3, 6], vec![0, 3, 6]],
+        };
+        assert_eq!(m.trace(), 10);
+        let m = Matrix {
+            data: vec![vec![2, 9, 18], vec![0, 9, 18], vec![0, 9, 18]],
+        };
+        assert_eq!(m.trace(), 29);
+
+    }
 }
