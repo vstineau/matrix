@@ -638,4 +638,33 @@ mod tests {
         assert_eq!(m.trace(), 29);
 
     }
+    
+    #[test]
+    fn test_transpose() {
+        let m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        let result = Matrix {
+            data: vec![vec![0, 0, 0], vec![1, 1, 1], vec![2, 2, 2]],
+        };
+        assert_eq!(m.transpose(), result);
+        
+        let m = Matrix {
+            data: vec![vec![12, 1, -5], vec![-6, 0, 13], vec![-48, 14, 2]],
+        };
+        let result = Matrix {
+            data: vec![vec![12, -6, -48], vec![1, 0, 14], vec![-5, 13, 2]],
+        };
+        assert_eq!(m.transpose(), result);
+    }
+    #[test]
+    fn test_row_echelon_form() {
+        let m = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 1, 2], vec![0, 1, 2]],
+        };
+        let result = Matrix {
+            data: vec![vec![0, 1, 2], vec![0, 0, 0], vec![0, 0, 0]],
+        };
+        assert_eq!(m.row_echelon(), result);
+    }
 }
